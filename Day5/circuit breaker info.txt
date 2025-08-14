@@ -1,0 +1,66 @@
+✅ Summary:
+
+Feature	=========Spring Boot 2.x=============	Spring Boot 3.x
+Circuit Breaker Hystrix	                        Resilience4j
+Annotation	@HystrixCommand	                @CircuitBreaker
+Compatible	Yes	                        No (Hystrix deprecated)
+
+
+resilience4j.circuitbreaker.instances.mainmethodRest.slidingWindowSize=10
+resilience4j.circuitbreaker.instances.mainmethodRest.minimumNumberOfCalls=5
+resilience4j.circuitbreaker.instances.mainmethodRest.failureRateThreshold=50
+resilience4j.circuitbreaker.instances.mainmethodRest.waitDurationInOpenState=5s
+resilience4j.circuitbreaker.instances.mainmethodRest.permittedNumberOfCallsInHalfOpenState=3
+resilience4j.circuitbreaker.instances.mainmethodRest.slidingWindowType=COUNT_BASED
+resilience4j.circuitbreaker.instances.mainmethodRest.recordExceptions=java.lang.Exception,java.lang.RuntimeException
+
+
+1. slidingWindowSize=10
+
+Think of this as looking at the last 10 calls you made to check if the service is healthy.
+
+The circuit breaker bases decisions on the results of these last 10 calls.
+
+2. minimumNumberOfCalls=5
+
+The circuit breaker won't start working until you have made at least 5 calls.
+
+Before 5 calls, it assumes not enough data to decide if the service is failing.
+
+3. failureRateThreshold=50
+
+If 50% or more of those calls in the sliding window fail, the circuit breaker will open (stop sending calls to the failing service).
+
+So, if half or more of recent calls fail, it acts to protect your app.
+
+4. waitDurationInOpenState=5s
+
+After the circuit breaker opens, it stays open for 5 seconds.
+
+During this time, calls won’t be sent to the service but instead immediately go to fallback.
+
+After 5 seconds, it tries to test the service again (half-open state).
+
+5. permittedNumberOfCallsInHalfOpenState=3
+
+When the circuit breaker tries to check if the service is healthy again (half-open state), it allows 3 test calls.
+
+If these test calls succeed, the circuit closes and normal calls resume.
+
+If they fail, the circuit opens again.
+
+6. slidingWindowType=COUNT_BASED
+
+This means the circuit breaker counts a fixed number of calls (10, as set above) instead of using a time window.
+
+It looks at the last 10 calls regardless of how long they took.
+
+7. recordExceptions=java.lang.Exception,java.lang.RuntimeException
+
+These are the types of errors the circuit breaker considers failures.
+
+If a call throws any of these exceptions, it counts as a failure.
+
+Summary in very simple terms:
+
+You have a safety guard (circuit breaker) watching the last 10 attempts to talk to your service. If 5 or more calls have been made, and 50% or more fail, the guard closes the door (opens the circuit) for 5 seconds. After that, the guard cautiously lets 3 calls through to see if the service is better. If those calls succeed, the door opens again; if they fail, the door stays closed.
